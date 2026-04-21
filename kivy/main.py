@@ -9,15 +9,22 @@ import queue
 from kivymd.app import MDApp
 from kivymd.uix.screen import MDScreen
 from kivymd.uix.label import MDLabel
-from kivymd.uix.button import MDFlatButton, MDFloatingActionButton, MDFillRoundFlatIconButton, MDIconButton
+# KivyMD 2.0+ Button Imports
+from kivymd.uix.button import MDButton, MDButtonText, MDButtonIcon, MDFabButton
+
+# Updated Menu/Dialog Imports
 from kivymd.uix.menu import MDDropdownMenu
-from kivymd.uix.spinner import MDSpinner
-from kivymd.uix.filemanager import MDFileManager
-from kivymd.uix.dialog import MDDialog
+from kivymd.uix.dialog import MDDialog, MDDialogHeadlineText, MDDialogSupportingText, MDDialogContentContainer, MDDialogButtonContainer
+
+# Layouts
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.scrollview import MDScrollView
-from kivymd.uix.list import MDList, OneLineIconListItem, IconLeftWidget, IconRightWidget
-from kivymd.uix.progressbar import MDProgressBar
+
+# Lists (2.0 pattern)
+from kivymd.uix.list import MDList, MDListItem, MDListItemLeadingIcon, MDListItemSupportingText
+
+# Progress (KivyMD 2.0)
+from kivymd.uix.progressindicator import MDLinearProgressIndicator, MDCircularProgressIndicator
 
 from kivy.uix.videoplayer import VideoPlayer
 from kivy.uix.widget import Widget
@@ -32,6 +39,9 @@ if platform == "android":
 
 # plyer for croos platform capabilties
 from plyer import filechooser
+
+# Import font definitions to modify font sizes
+from kivymd.font_definitions import theme_font_styles
 
 # IMPORTANT: Set this property for keyboard behavior
 Window.softinput_mode = "below_target"
@@ -58,8 +68,19 @@ class TempSpinWait(MDBoxLayout):
 class VideoActionBtn(MDBoxLayout):
     pass
 
-class BatchImgFolderBtn(MDFillRoundFlatIconButton):
-    pass
+class BatchImgFolderBtn(MDButton):
+    def __init__(self, **kwargs):
+        super().__init__(
+            MDButtonIcon(icon="folder"),
+            MDButtonText(
+                text="Batch Select",
+                theme_text_color="Custom",
+                text_color=(0, 0, 0, 1)
+            ),
+            size_hint=(None, None),
+            size=(dp(200), dp(80)),
+            **kwargs
+        )
 
 class BatchStopBtn(MDBoxLayout):
     pass
@@ -95,8 +116,18 @@ class DlImg2SktchApp(MDApp):
         Window.bind(on_keyboard=self.events)
 
     def build(self):
+        self.theme_cls.theme_style = "Light"
         self.theme_cls.primary_palette = "Blue"
-        self.theme_cls.accent_palette = "Orange"
+        self.theme_cls.accent_palette = "Blue"
+        self.theme_cls.font_size = sp(42)
+        
+        # Modify theme font styles to triple all font sizes
+        for style in theme_font_styles:
+            if style != "Icon":
+                for role in theme_font_styles[style]:
+                    current_font_size = int(theme_font_styles[style][role]["font-size"])
+                    theme_font_styles[style][role]["font-size"] = str(current_font_size * 3)
+        
         self.batch_process = False
         self.end_color = True
         self.draw_hand = True
@@ -172,31 +203,20 @@ class DlImg2SktchApp(MDApp):
             file_choose_grid = self.root.ids.file_choose_grid
             img_selector_lbl = self.root.ids.img_selector_lbl
             self.is_img_folder_open = False
-            self.img_fold_manager = MDFileManager(
-                exit_manager=self.img_fold_exit_manager,
-                select_path=self.select_img_folder,
-                selector="folder",  # Restrict to selecting directories only
-            )
+            # MDFileManager removed in 2.0 - using plyer.filechooser instead
             fldr_btn = BatchImgFolderBtn()
             file_choose_grid.add_widget(fldr_btn)
             img_selector_lbl.text = "Select an image file or a folder with multiple images (batch) >"
         os.makedirs(self.video_dir, exist_ok=True)
 
-        # file managers
+        # File picker state tracking (MDFileManager removed in 2.0 - using plyer.filechooser)
         self.is_img_manager_open = False
-
         self.is_vid_manager_open = False
-        self.vid_file_manager = MDFileManager(
-            exit_manager=self.vid_file_exit_manager,
-            select_path=self.select_vid_path,
-            selector="folder",  # Restrict to selecting directories only
-        )
 
         # Menu items
         self.split_len_drp = self.root.ids.split_len_drp
         menu_items = []
         self.split_len_options = MDDropdownMenu(
-            md_bg_color="#bdc6b0",
             caller=self.split_len_drp,
             items=menu_items,
         )
@@ -206,12 +226,10 @@ class DlImg2SktchApp(MDApp):
                 "text": menu_key,
                 "leading_icon": self.top_menu_items[menu_key]["icon"],
                 "on_release": lambda x=menu_key: self.top_menu_callback(x),
-                "font_size": sp(36)
             } for menu_key in self.top_menu_items
         ]
         self.menu = MDDropdownMenu(
             items=menu_items,
-            width_mult=4,
         )
         self.pref_scroll = PreferencesPop()
 
@@ -232,14 +250,12 @@ class DlImg2SktchApp(MDApp):
             self.open_link(url)
         elif action == "update":
             buttons = [
-                MDFlatButton(
-                    text="Cancel",
-                    theme_text_color="Custom",
-                    text_color=self.theme_cls.primary_color,
+                MDButton(
+                    MDButtonText(text="Cancel"),
                     on_release=self.txt_dialog_closer
                 ),
-                MDFlatButton(
-                    text="Releases",
+                MDButton(
+                    MDButtonText(text="Releases"),
                     theme_text_color="Custom",
                     text_color="green",
                     on_release=self.update_checker
@@ -259,7 +275,7 @@ class DlImg2SktchApp(MDApp):
         MDSnackbar(
             MDLabel(
                 text = message,
-                font_style = "Subtitle1"
+                font_style = "Body"
             ),
             md_bg_color=bg_color,
             y=dp(24),
@@ -268,11 +284,18 @@ class DlImg2SktchApp(MDApp):
         ).open()
 
     def show_text_dialog(self, title, text="", buttons=[]):
-        self.txt_dialog = MDDialog(
-            title=title,
-            text=text,
-            buttons=buttons
-        )
+        # Build dialog content based on whether text is provided
+        dialog_content = []
+        dialog_content.append(MDDialogHeadlineText(text=title))
+        if text:
+            dialog_content.append(MDDialogSupportingText(text=text))
+        if buttons:
+            button_container = MDDialogButtonContainer()
+            for btn in buttons:
+                button_container.add_widget(btn)
+            dialog_content.append(button_container)
+        
+        self.txt_dialog = MDDialog(*dialog_content)
         self.txt_dialog.open()
 
     def txt_dialog_closer(self, instance):
@@ -311,18 +334,40 @@ class DlImg2SktchApp(MDApp):
     def open_img_fldr_manager(self):
         """Open the file manager to select an image folder. It is for desktop platforms only (non-android)"""
         try:
-            self.img_fold_manager.show(self.external_storage)  # external storage
+            # MDFileManager removed in 2.0 - using plyer.filechooser
+            filechooser.choose_dir(
+                on_selection=self.handle_img_folder_selection,
+                path=self.external_storage
+            )
             self.is_img_folder_open = True
         except Exception as e:
             self.show_toast_msg(f"Error: {e}", is_error=True)
 
+    def handle_img_folder_selection(self, selection):
+        """Callback for folder selection via plyer"""
+        self.is_img_folder_open = False
+        if selection:
+            folder_path = str(selection[0])
+            Clock.schedule_once(lambda dt: self.select_img_folder(folder_path))
+
     def open_vid_file_manager(self):
         """Open the file manager to select destination folder. On android use Downloads or Videos folders only"""
         try:
-            self.vid_file_manager.show(self.external_storage)
+            # MDFileManager removed in 2.0 - using plyer.filechooser
+            filechooser.choose_dir(
+                on_selection=self.handle_vid_folder_selection,
+                path=self.external_storage
+            )
             self.is_vid_manager_open = True
         except Exception as e:
             self.show_toast_msg(f"Error: {e}", is_error=True)
+
+    def handle_vid_folder_selection(self, selection):
+        """Callback for video destination folder selection via plyer"""
+        self.is_vid_manager_open = False
+        if selection:
+            folder_path = str(selection[0])
+            Clock.schedule_once(lambda dt: self.select_vid_path(folder_path))
 
     def select_img_folder(self, path: str):
         self.img_fold_exit_manager()
@@ -337,11 +382,9 @@ class DlImg2SktchApp(MDApp):
             {
                 "text": f"{option}",
                 "on_release": lambda x=f"{option}": self.set_split_len(x),
-                "font_size": sp(24)
             } for option in split_lens
         ]
         self.split_len_options = MDDropdownMenu(
-            md_bg_color="#bdc6b0",
             caller=self.split_len_drp,
             items=menu_items,
         )
@@ -380,11 +423,9 @@ class DlImg2SktchApp(MDApp):
             {
                 "text": f"{option}",
                 "on_release": lambda x=f"{option}": self.set_split_len(x),
-                "font_size": sp(24)
             } for option in split_lens
         ]
         self.split_len_options = MDDropdownMenu(
-            md_bg_color="#bdc6b0",
             caller=self.split_len_drp,
             items=menu_items,
         )
@@ -413,14 +454,12 @@ class DlImg2SktchApp(MDApp):
             self.show_toast_msg(f"Error saving file: {e}", is_error=True)
 
     def vid_file_exit_manager(self, *args):
-        """Called when the user reaches the root of the directory tree."""
+        """Called when the file picker is closed."""
         self.is_vid_manager_open = False
-        self.vid_file_manager.close()
 
     def img_fold_exit_manager(self, *args):
-        """Called when the user reaches the root of the directory tree."""
+        """Called when the file picker is closed."""
         self.is_img_folder_open = False
-        self.img_fold_manager.close()
 
     def current_delete_alert(self):
         filename = os.path.basename(self.vid_download_path)
@@ -428,14 +467,12 @@ class DlImg2SktchApp(MDApp):
             title="Delete this Video file?",
             text=f"To be deleted: {filename}. This action cannot be undone!",
             buttons=[
-                MDFlatButton(
-                    text="CANCEL",
-                    theme_text_color="Custom",
-                    text_color=self.theme_cls.primary_color,
+                MDButton(
+                    MDButtonText(text="CANCEL"),
                     on_release=self.txt_dialog_closer
                 ),
-                MDFlatButton(
-                    text="DELETE",
+                MDButton(
+                    MDButtonText(text="DELETE"),
                     theme_text_color="Custom",
                     text_color="red",
                     on_release=self.confirm_delete_video
@@ -492,15 +529,14 @@ class DlImg2SktchApp(MDApp):
     def popup_preference(self):
         if not self.pref_dialog:
             self.pref_dialog = MDDialog(
-                title="Preferences",
-                type="custom",
-                content_cls=self.pref_scroll,
-                buttons=[
-                    MDFlatButton(
-                        text="OK",
+                MDDialogHeadlineText(text="Preferences"),
+                MDDialogContentContainer(self.pref_scroll),
+                MDDialogButtonContainer(
+                    MDButton(
+                        MDButtonText(text="OK"),
                         on_release=lambda x: self.pref_dialog.dismiss()
                     )
-                ],
+                ),
             )
         self.pref_dialog.open()
 
@@ -529,7 +565,7 @@ class DlImg2SktchApp(MDApp):
                 #process batch
                 player_box.clear_widgets()
                 player_box.add_widget(TempSpinWait(txt = "Please wait while generating the sketch files (batch)..."))
-                self.batch_progress = MDProgressBar(
+                self.batch_progress = MDLinearProgressIndicator(
                     value = 0,
                     pos_hint = {"center_x": .5, "center_y": .5},
                     size_hint_y = 0.2
@@ -587,7 +623,7 @@ class DlImg2SktchApp(MDApp):
             self.is_cv2_running = True
             player_box.clear_widgets()
             player_box.add_widget(TempSpinWait(txt = "Please wait while generating the sketch..."))
-            self.sketch_progress = MDProgressBar(
+            self.sketch_progress = MDLinearProgressIndicator(
                 value = 0,
                 pos_hint = {"center_x": .5, "center_y": .5},
                 size_hint_y = 0.2
@@ -729,7 +765,6 @@ class DlImg2SktchApp(MDApp):
         self.split_len = 10
         menu_items = []
         self.split_len_options = MDDropdownMenu(
-            md_bg_color="#bdc6b0",
             caller=self.split_len_drp,
             items=menu_items,
         )
@@ -754,14 +789,12 @@ class DlImg2SktchApp(MDApp):
             title="Delete all Sketch videos?",
             text=f"There are total: {del_vid_count} files. This action cannot be undone!",
             buttons=[
-                MDFlatButton(
-                    text="CANCEL",
-                    theme_text_color="Custom",
-                    text_color=self.theme_cls.primary_color,
+                MDButton(
+                    MDButtonText(text="CANCEL"),
                     on_release=self.txt_dialog_closer
                 ),
-                MDFlatButton(
-                    text="DELETE",
+                MDButton(
+                    MDButtonText(text="DELETE"),
                     theme_text_color="Custom",
                     text_color="red",
                     on_release=self.delete_action
@@ -787,21 +820,15 @@ class DlImg2SktchApp(MDApp):
     def events(self, instance, keyboard, keycode, text, modifiers):
         """Handle mobile device button presses (e.g., Android back button)."""
         if keyboard in (1001, 27):  # Android back button or equivalent
+            # MDFileManager removed in 2.0 - plyer.filechooser doesn't have navigation state
+            # Just close any active file picker state
             if self.is_img_folder_open:
-                # Check if we are at the root of the directory tree
-                if self.img_fold_manager.current_path == self.external_storage:
-                    self.show_toast_msg(f"Closing file manager from main storage")
-                    self.img_fold_exit_manager()
-                else:
-                    self.img_fold_manager.back()  # Navigate back within file manager
+                self.show_toast_msg("Closing folder picker")
+                self.img_fold_exit_manager()
                 return True  # Consume the event to prevent app exit
             if self.is_vid_manager_open:
-                # Check if we are at the root of the directory tree
-                if self.vid_file_manager.current_path == self.external_storage:
-                    self.show_toast_msg(f"Closing file manager from main storage")
-                    self.vid_file_exit_manager()
-                else:
-                    self.vid_file_manager.back()  # Navigate back within file manager
+                self.show_toast_msg("Closing folder picker")
+                self.vid_file_exit_manager()
                 return True  # Consume the event to prevent app exit
         return False
 

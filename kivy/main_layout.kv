@@ -2,14 +2,20 @@
 #:import MDGridLayout kivymd.uix.gridlayout.MDGridLayout
 #:import MDLabel kivymd.uix.label.MDLabel
 #:import MDTextField kivymd.uix.textfield.MDTextField
-#:import MDFillRoundFlatIconButton kivymd.uix.button.MDFillRoundFlatIconButton
-#:import MDIconButton kivymd.uix.button.MDIconButton
+#:import MDButton kivymd.uix.button.MDButton
+#:import MDButtonText kivymd.uix.button.MDButtonText
+#:import MDButtonIcon kivymd.uix.button.MDButtonIcon
+#:import MDFabButton kivymd.uix.button.MDFabButton
+#:import MDCircularProgressIndicator kivymd.uix.progressindicator.MDCircularProgressIndicator
 
 #:import dp kivy.metrics.dp
 #:import sp kivy.metrics.sp
 
 # Import local components
 #:import MyMDDivider screens.divider.MyMDDivider
+#:import MDListItem kivymd.uix.list.MDListItem
+#:import MDListItemLeadingIcon kivymd.uix.list.MDListItemLeadingIcon
+#:import MDListItemSupportingText kivymd.uix.list.MDListItemSupportingText
 
 <TempSpinWait>:
     id: temp_spin
@@ -19,10 +25,13 @@
 
     MDLabel:
         text: root.txt
-        font_style: "Subtitle1"
+        font_style: "Body"
         adaptive_width: True
+        theme_text_color: "Custom"
+        text_color: (0, 0, 0, 1)
+        font_size: sp(48)
 
-    MDSpinner:
+    MDCircularProgressIndicator:
         size_hint: None, None
         size: dp(14), dp(14)
         active: True
@@ -31,43 +40,28 @@
     orientation: 'horizontal'
     spacing: dp(4)
     adaptive_height: True
-    MDFloatingActionButton:
+    MDFabButton:
         icon: 'stop'
-        type: 'small'
-        theme_icon_color: "Custom"
-        md_bg_color: '#e9dff7'
-        icon_color: '#211c29'
         on_release: app.stop_batch()
 
 <VideoActionBtn>:
     orientation: 'horizontal'
     spacing: dp(4)
     adaptive_height: True
-    MDFloatingActionButton:
+    MDFabButton:
         icon: 'download'
-        type: 'small'
-        theme_icon_color: "Custom"
-        md_bg_color: '#e9dff7'
-        icon_color: '#211c29'
         on_release: app.open_vid_file_manager()
-    MDFloatingActionButton:
+    MDFabButton:
         icon: 'delete'
-        type: 'small'
-        theme_icon_color: "Custom"
-        md_bg_color: '#e9dff7'
-        icon_color: '#211c29'
         on_release: app.current_delete_alert()
 
 <BatchImgFolderBtn>:
-    id: btn_img_fldr
-    text: "Batch"
-    icon: "folder"
-    font_size: sp(18)
-    md_bg_color: '#635a05'
-    pos_hint: {"center_x": .5, "center_y": .5}
-    #size_hint_x: 0.3
-    #size_hint_y: 0.9
     on_release: app.open_img_fldr_manager()
+    MDButtonText:
+        text: "Batch Select"
+        theme_text_color: "Custom"
+        text_color: (0, 0, 0, 1)
+        user_font_size: "42sp"
 
 <PreferencesPop>: # MDScrollView
     id: pop_preference
@@ -75,37 +69,38 @@
     height: dp(300)
     MDList:
         adaptive_height: True
-        OneLineIconListItem:
-            text: "End Colour"
-            on_release: app.preference_toggle(end_colour, "end_colour")
-            IconLeftWidget:
-                id: end_colour
+        MDListItem:
+            on_release: app.preference_toggle(self, "end_colour")
+            MDListItemLeadingIcon:
                 icon: root.end_colour_icon
+            MDListItemSupportingText:
+                text: "End Colour"
                 theme_text_color: "Custom"
-                text_color: root.end_colour_icon_colour
-                on_release: app.preference_toggle(self, "end_colour")
-        OneLineIconListItem:
-            text: "Hand on Video"
-            on_release: app.preference_toggle(draw_hand, "draw_hand")
-            IconLeftWidget:
-                id: draw_hand
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
+        MDListItem:
+            on_release: app.preference_toggle(self, "draw_hand")
+            MDListItemLeadingIcon:
                 icon: root.draw_hand_icon
+            MDListItemSupportingText:
+                text: "Hand on Video"
                 theme_text_color: "Custom"
-                text_color: root.draw_hand_icon_colour
-                on_release: app.preference_toggle(self, "draw_hand")
-        OneLineIconListItem:
-            text: "1080p Max Resolution"
-            on_release: app.preference_toggle(max_1080p, "max_1080p")
-            IconLeftWidget:
-                id: max_1080p
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
+        MDListItem:
+            on_release: app.preference_toggle(self, "max_1080p")
+            MDListItemLeadingIcon:
                 icon: root.max_1080p_icon
+            MDListItemSupportingText:
+                text: "1080p Max Resolution"
                 theme_text_color: "Custom"
-                text_color: root.max_1080p_icon_colour
-                on_release: app.preference_toggle(self, "max_1080p")
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
 
 ### The kivymd main screen ###
 MDScreen:
+    md_bg_color: "#f5f5f5"
 
     MDBoxLayout: # main container
         orientation: 'vertical'
@@ -115,7 +110,9 @@ MDScreen:
         MDTopAppBar:
             title: "Image2Sketch Animation"
             left_action_items: [["menu", lambda x: app.menu_bar_callback(x)]]
-            md_bg_color: '#7643a8'
+            MDTopAppBarTitle:
+                text: "Image2Sketch Animation"
+                font_size: sp(48)
 
         MDGridLayout: # top file browser
             id: file_choose_grid
@@ -130,20 +127,22 @@ MDScreen:
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.7
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(48)
                 #pos_hint: {"y": 0.1}
                 #valign: 'top'
                 #halign: 'right'
 
-            MDFillRoundFlatIconButton:
-                id: btn_img_upload
-                text: "Upload"
+            MDButton:
                 icon: "file-image"
-                font_size: sp(18)
-                #md_bg_color: '#f8d7e3'
-                pos_hint: {"center_x": .5, "center_y": .5}
-                #size_hint_x: 0.3
-                #size_hint_y: 0.9
                 on_release: app.open_img_file_manager()
+                size_hint_y: None
+                height: dp(80)
+                MDButtonText:
+                    text: "Upload"
+                    theme_text_color: "Custom"
+                    text_color: (0, 0, 0, 1)
 
         MyMDDivider:
             color: (0, 0, 0, 0.25)
@@ -170,47 +169,65 @@ MDScreen:
             # hint texts in first row
             MDLabel:
                 text: "Select video speed"
-                font_style: 'Caption'
+                font_style: 'Body'
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.2
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
             MDLabel:
                 text: "Frame rate"
-                font_style: 'Caption'
+                font_style: 'Body'
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.2
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
             MDLabel:
                 text: "Object skip rate"
-                font_style: 'Caption'
+                font_style: 'Body'
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.2
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
             MDLabel:
                 text: "Background skip rate"
-                font_style: 'Caption'
+                font_style: 'Body'
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.2
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
             MDLabel:
                 text: "End image duration"
-                font_style: 'Caption'
+                font_style: 'Body'
                 size_hint_y: None
                 height: self.texture_size[1]
                 size_hint_x: 0.2
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
+                font_size: sp(42)
 
             # taking the values in next row
-            MDDropDownItem:
+            MDButton:
                 id: split_len_drp
-                md_bg_color: "#bdc6b0"
                 on_release: app.split_len_options.open()
-                text: "speed"
-                font_size: sp(14)
                 size_hint_x: 0.2
+                size_hint_y: None
+                height: dp(80)
+                MDButtonText:
+                    text: "speed"
+                    theme_text_color: "Custom"
+                    text_color: (0, 0, 0, 1)
 
             MDTextField:
                 id: frame_rate
@@ -220,9 +237,11 @@ MDScreen:
                 hint_text: "fps"
                 helper_text: "default: 25"
                 helper_text_mode: "persistent"
-                mode: "rectangle"
+                mode: "outlined"
                 size_hint_x: 0.2
-                font_size: sp(14)
+                font_size: sp(42)
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
 
             MDTextField:
                 id: obj_skip_rate
@@ -232,9 +251,11 @@ MDScreen:
                 hint_text: "obj skip"
                 helper_text: "default: 8"
                 helper_text_mode: "persistent"
-                mode: "rectangle"
+                mode: "outlined"
                 size_hint_x: 0.2
-                font_size: sp(14)
+                font_size: sp(42)
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
 
             MDTextField:
                 id: bck_skip_rate
@@ -244,9 +265,11 @@ MDScreen:
                 hint_text: "bck skip"
                 helper_text: "default: 14"
                 helper_text_mode: "persistent"
-                mode: "rectangle"
+                mode: "outlined"
                 size_hint_x: 0.2
-                font_size: sp(14)
+                font_size: sp(42)
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
 
             MDTextField:
                 id: main_img_duration
@@ -256,9 +279,11 @@ MDScreen:
                 hint_text: "seconds"
                 helper_text: "default: 2"
                 helper_text_mode: "persistent"
-                mode: "rectangle"
+                mode: "outlined"
                 size_hint_x: 0.2
-                font_size: sp(14)
+                font_size: sp(42)
+                theme_text_color: "Custom"
+                text_color: (0, 0, 0, 1)
 
         MDGridLayout: # buttons
             cols: 3
@@ -266,35 +291,32 @@ MDScreen:
             spacing: dp(4)
             padding: 14, 0, 14, 0 # left, top, right, bottom
 
-            MDIconButton:
-                id: btn_end_img
-                #text: ""
-                #text_color: 'black'
-                icon: "tune-variant" #toggle-switch
-                theme_icon_color: "Custom"
-                icon_color: "blue"
-                icon_size: sp(18)
-                md_bg_color: 'gray'
-                pos_hint: {"center_x": .5, "center_y": .5}
-                size_hint_x: 0.2
+            MDButton:
+                icon: "tune-variant"
                 on_release: app.popup_preference()
+                size_hint_y: None
+                height: dp(80)
+                MDButtonText:
+                    text: "Preferences"
+                    theme_text_color: "Custom"
+                    text_color: (0, 0, 0, 1)
 
-            MDFillRoundFlatIconButton:
-                id: btn_submit
-                text: "Submit"
+            MDButton:
                 icon: "send"
-                font_size: sp(18)
-                md_bg_color: 'orange'
-                pos_hint: {"center_x": .5, "center_y": .5}
-                size_hint_x: 0.5
                 on_release: app.submit_sketch_req()
+                size_hint_y: None
+                height: dp(80)
+                MDButtonText:
+                    text: "Submit"
+                    theme_text_color: "Custom"
+                    text_color: (0, 0, 0, 1)
 
-            MDFillRoundFlatIconButton:
-                id: btn_reset
-                text: "Reset"
+            MDButton:
                 icon: "undo-variant"
-                font_size: sp(18)
-                md_bg_color: '#333036'
-                pos_hint: {"center_x": .5, "center_y": .5}
-                size_hint_x: 0.3
                 on_release: app.reset_all()
+                size_hint_y: None
+                height: dp(80)
+                MDButtonText:
+                    text: "Reset"
+                    theme_text_color: "Custom"
+                    text_color: (0, 0, 0, 1)
